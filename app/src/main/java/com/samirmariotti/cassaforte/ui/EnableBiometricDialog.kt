@@ -37,9 +37,9 @@ fun EnableBiometricDialog(vm: VaultViewModel) {
             Column {
                 Text(
                     if (available) {
-                        "Puoi sbloccare la cassaforte con la tua impronta. Il PIN resta sempre necessario come riserva."
+                        "Puoi sbloccare lo scrigno con la tua impronta. Il PIN resta sempre necessario come riserva."
                     } else {
-                        "Questo telefono non ha un sensore di impronte utilizzabile. Puoi sbloccare la cassaforte con il PIN."
+                        "Questo telefono non ha un sensore di impronte utilizzabile. Puoi sbloccare lo scrigno con il PIN."
                     }
                 )
                 if (error != null) {
@@ -64,7 +64,7 @@ fun EnableBiometricDialog(vm: VaultViewModel) {
                             biometric.prompt(
                                 cipher = cipher,
                                 title = "Attiva impronta",
-                                subtitle = "Conferma per proteggere la cassaforte",
+                                subtitle = "Conferma per proteggere lo scrigno",
                                 onSuccess = { result ->
                                     val ok = vm.completeBiometricEnrollment(result)
                                     busy = false

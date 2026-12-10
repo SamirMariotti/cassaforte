@@ -88,5 +88,4 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
-    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 }

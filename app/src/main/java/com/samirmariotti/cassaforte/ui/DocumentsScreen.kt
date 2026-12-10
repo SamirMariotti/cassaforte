@@ -153,7 +153,7 @@ fun DocumentsScreen(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     EmptyState(
                         icon = Icons.Rounded.Folder,
-                        title = "Cassaforte vuota",
+                        title = "Nessun documento",
                         text = "Importa foto, PDF o qualsiasi file: verrà cifrato e salvato solo sul telefono."
                     )
                 }
@@ -195,7 +195,7 @@ fun DocumentsScreen(
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text("Eliminare il documento?") },
-            text = { Text("\"${doc.name}\" verrà rimosso definitivamente dalla cassaforte.") },
+            text = { Text("\"${doc.name}\" verrà rimosso definitivamente dallo scrigno.") },
             confirmButton = {
                 TextButton(onClick = {
                     vm.deleteDocument(doc)

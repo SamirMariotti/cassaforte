@@ -122,7 +122,7 @@ fun SettingsScreen(vm: VaultViewModel, settings: AppSettings) {
                                             biometric.prompt(
                                                 cipher = cipher,
                                                 title = "Attiva impronta",
-                                                subtitle = "Conferma per sbloccare la cassaforte",
+                                                subtitle = "Conferma per sbloccare lo scrigno",
                                                 onSuccess = { result ->
                                                     if (!vm.completeBiometricEnrollment(result)) {
                                                         vm.notifyError("Attivazione non riuscita")

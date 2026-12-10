@@ -9,14 +9,13 @@ import androidx.lifecycle.viewModelScope
 import com.samirmariotti.cassaforte.crypto.AuthManager
 import com.samirmariotti.cassaforte.crypto.Session
 import com.samirmariotti.cassaforte.data.AppSettings
+import com.samirmariotti.cassaforte.data.Credential
 import com.samirmariotti.cassaforte.data.SettingsStore
 import com.samirmariotti.cassaforte.data.ThemeMode
 import com.samirmariotti.cassaforte.data.ThumbnailLoader
-import com.samirmariotti.cassaforte.data.TotpAccount
 import com.samirmariotti.cassaforte.data.VaultData
 import com.samirmariotti.cassaforte.data.VaultDocument
 import com.samirmariotti.cassaforte.data.VaultStore
-import com.samirmariotti.cassaforte.totp.Totp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -109,7 +108,7 @@ class VaultViewModel(app: Application) : AndroidViewModel(app) {
             } catch (t: Throwable) {
                 Session.lock()
                 _state.update {
-                    it.copy(busy = false, error = "Impossibile creare la cassaforte")
+                    it.copy(busy = false, error = "Impossibile creare lo scrigno")
                 }
             }
         }
@@ -261,37 +260,56 @@ class VaultViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // ---- Codici TOTP ----
+    // ---- Password ----
 
-    fun addAccount(
-        issuer: String,
-        label: String,
-        secret: String,
-        algorithm: String,
-        digits: Int,
-        period: Int
-    ): Boolean {
-        if (!Totp.isValidSecret(secret)) return false
+    fun addCredential(title: String, username: String, password: String, notes: String): Boolean {
         val data = _state.value.vault ?: return false
-        val account = TotpAccount(
+        if (title.isBlank()) return false
+        val now = System.currentTimeMillis()
+        val credential = Credential(
             id = UUID.randomUUID().toString(),
-            issuer = issuer.trim(),
-            label = label.trim(),
-            secret = Totp.normalizeSecret(secret),
-            algorithm = algorithm,
-            digits = digits,
-            period = period
+            title = title.trim(),
+            username = username.trim(),
+            password = password,
+            notes = notes.trim(),
+            createdAt = now,
+            updatedAt = now
         )
-        val updated = data.copy(accounts = data.accounts + account)
-        _state.update { it.copy(vault = updated, message = "Codice aggiunto") }
+        val updated = data.copy(credentials = listOf(credential) + data.credentials)
+        _state.update { it.copy(vault = updated, message = "Password salvata") }
         enqueueSave(updated)
         return true
     }
 
-    fun deleteAccount(id: String) {
+    fun updateCredential(
+        id: String,
+        title: String,
+        username: String,
+        password: String,
+        notes: String
+    ): Boolean {
+        val data = _state.value.vault ?: return false
+        if (title.isBlank()) return false
+        val updated = data.copy(
+            credentials = data.credentials.map { credential ->
+                if (credential.id == id) credential.copy(
+                    title = title.trim(),
+                    username = username.trim(),
+                    password = password,
+                    notes = notes.trim(),
+                    updatedAt = System.currentTimeMillis()
+                ) else credential
+            }
+        )
+        _state.update { it.copy(vault = updated, message = "Password aggiornata") }
+        enqueueSave(updated)
+        return true
+    }
+
+    fun deleteCredential(id: String) {
         val data = _state.value.vault ?: return
-        val updated = data.copy(accounts = data.accounts.filterNot { it.id == id })
-        _state.update { it.copy(vault = updated, message = "Codice eliminato") }
+        val updated = data.copy(credentials = data.credentials.filterNot { it.id == id })
+        _state.update { it.copy(vault = updated, message = "Password eliminata") }
         enqueueSave(updated)
     }
 

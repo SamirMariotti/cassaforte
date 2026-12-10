@@ -33,7 +33,7 @@ import com.samirmariotti.cassaforte.data.VaultDocument
 private data class Destination(val route: String, val label: String, val icon: ImageVector)
 
 private val destinations = listOf(
-    Destination("codes", "Codici", Icons.Rounded.Key),
+    Destination("passwords", "Password", Icons.Rounded.Key),
     Destination("documents", "Documenti", Icons.Rounded.Folder),
     Destination("settings", "Impostazioni", Icons.Rounded.Settings)
 )
@@ -90,10 +90,10 @@ fun MainScreen(vm: VaultViewModel, settings: AppSettings) {
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = "codes",
+            startDestination = "passwords",
             modifier = Modifier.padding(padding)
         ) {
-            composable("codes") { CodesScreen(vm) }
+            composable("passwords") { PasswordsScreen(vm) }
             composable("documents") {
                 DocumentsScreen(vm, onOpenImage = { viewer = it })
             }

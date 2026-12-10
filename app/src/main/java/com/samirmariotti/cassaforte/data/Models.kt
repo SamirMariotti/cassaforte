@@ -3,15 +3,14 @@ package com.samirmariotti.cassaforte.data
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class TotpAccount(
+data class Credential(
     val id: String,
-    val issuer: String = "",
-    val label: String = "",
-    val secret: String,
-    val algorithm: String = "SHA1",
-    val digits: Int = 6,
-    val period: Int = 30,
-    val createdAt: Long = System.currentTimeMillis()
+    val title: String = "",
+    val username: String = "",
+    val password: String = "",
+    val notes: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
 )
 
 @Serializable
@@ -27,6 +26,6 @@ data class VaultDocument(
 @Serializable
 data class VaultData(
     val version: Int = 1,
-    val accounts: List<TotpAccount> = emptyList(),
+    val credentials: List<Credential> = emptyList(),
     val documents: List<VaultDocument> = emptyList()
 )

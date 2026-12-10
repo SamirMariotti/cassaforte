@@ -68,7 +68,7 @@ fun LockScreen(vm: VaultViewModel) {
             } else {
                 biometric.prompt(
                     cipher = cipher,
-                    title = "Sblocca Cassaforte",
+                    title = "Sblocca Scrigno",
                     subtitle = "Conferma la tua impronta",
                     onSuccess = { vm.completeBiometricUnlock(it) },
                     onCancel = {},
@@ -110,7 +110,7 @@ fun LockScreen(vm: VaultViewModel) {
             )
         }
         Spacer(Modifier.height(20.dp))
-        Text("Cassaforte", style = MaterialTheme.typography.headlineMedium)
+        Text("Scrigno", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
         Text(
             if (lockedOut) "Troppi tentativi. Riprova tra ${lockSeconds}s."

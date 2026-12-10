@@ -165,7 +165,7 @@ fun OnboardingScreen(vm: VaultViewModel) {
                             strokeWidth = 2.dp
                         )
                     } else {
-                        Text("Crea cassaforte")
+                        Text("Crea scrigno")
                     }
                 }
             }
@@ -192,20 +192,20 @@ private fun ColumnScope.IntroContent(onStart: () -> Unit) {
     }
     Spacer(Modifier.height(24.dp))
     Text(
-        "La tua cassaforte",
+        "Il tuo scrigno",
         style = MaterialTheme.typography.headlineMedium,
         textAlign = TextAlign.Center
     )
     Spacer(Modifier.height(12.dp))
     Text(
-        "Codici 2FA e documenti, cifrati e solo sul tuo telefono. Nessun account, nessun cloud.",
+        "Password, foto e documenti, cifrati e solo sul tuo telefono. Nessun account, nessun cloud.",
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center
     )
     Spacer(Modifier.height(32.dp))
-    FeatureRow(Icons.Rounded.Key, "Codici TOTP sempre offline")
-    FeatureRow(Icons.Rounded.Description, "Foto, PDF e file cifrati AES-256")
+    FeatureRow(Icons.Rounded.Key, "Password e note cifrate AES-256")
+    FeatureRow(Icons.Rounded.Description, "Foto, PDF e file protetti")
     FeatureRow(Icons.Rounded.Fingerprint, "Sblocco con PIN o impronta")
     Spacer(Modifier.weight(1f))
     Text(
