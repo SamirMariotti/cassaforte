@@ -48,7 +48,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Cassaforte build ${{ github.run_number }}
+          name: Scrigno build ${{ github.run_number }}
           files: cassaforte.apk
           make_latest: true
           body: |
