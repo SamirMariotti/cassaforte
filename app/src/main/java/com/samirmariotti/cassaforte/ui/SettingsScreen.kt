@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.samirmariotti.cassaforte.BuildConfig
 import com.samirmariotti.cassaforte.data.AppSettings
@@ -77,7 +78,13 @@ fun SettingsScreen(vm: VaultViewModel, settings: AppSettings) {
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = { TopAppBar(title = { Text("Impostazioni") }) }
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text("Impostazioni", style = MaterialTheme.typography.headlineMedium)
+                }
+            )
+        }
     ) { padding ->
         LazyColumn(
             modifier = Modifier
@@ -255,10 +262,11 @@ fun SettingsScreen(vm: VaultViewModel, settings: AppSettings) {
 @Composable
 private fun SectionTitle(text: String) {
     Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        letterSpacing = 1.sp,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 4.dp, top = 8.dp)
+        modifier = Modifier.padding(start = 6.dp, top = 12.dp)
     )
 }
 

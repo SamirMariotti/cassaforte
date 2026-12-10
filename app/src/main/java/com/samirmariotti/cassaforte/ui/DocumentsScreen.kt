@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -100,7 +102,9 @@ fun DocumentsScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Documenti") },
+                title = {
+                    Text("Documenti", style = MaterialTheme.typography.headlineMedium)
+                },
                 actions = {
                     IconButton(onClick = {
                         searchOpen = !searchOpen
@@ -167,7 +171,12 @@ fun DocumentsScreen(
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 156.dp),
-                    contentPadding = PaddingValues(12.dp),
+                    contentPadding = PaddingValues(
+                        start = 12.dp,
+                        top = 12.dp,
+                        end = 12.dp,
+                        bottom = 96.dp
+                    ),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxSize()
@@ -176,6 +185,7 @@ fun DocumentsScreen(
                         DocumentCard(
                             vm = vm,
                             doc = doc,
+                            modifier = Modifier.animateItem(),
                             onOpen = {
                                 if (doc.mime.startsWith("image/")) {
                                     onOpenImage(doc)
@@ -214,13 +224,22 @@ fun DocumentsScreen(
 private fun DocumentCard(
     vm: VaultViewModel,
     doc: VaultDocument,
+    modifier: Modifier = Modifier,
     onOpen: () -> Unit,
     onDelete: () -> Unit
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val isImage = doc.mime.startsWith("image/")
 
-    Card(modifier = Modifier.fillMaxWidth(), onClick = onOpen) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        onClick = onOpen,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
         Column {
             Box(
                 modifier = Modifier
@@ -313,26 +332,31 @@ private fun EncryptedThumbnail(vm: VaultViewModel, doc: VaultDocument) {
         value = vm.loadThumbnail(doc)
     }
 
-    val current = bitmap
-    if (current != null) {
-        androidx.compose.foundation.Image(
-            bitmap = current.asImageBitmap(),
-            contentDescription = doc.name,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-    } else {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                Icons.Rounded.Image,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+    Crossfade(
+        targetState = bitmap,
+        animationSpec = tween(260),
+        label = "thumb-${doc.id}"
+    ) { current ->
+        if (current != null) {
+            androidx.compose.foundation.Image(
+                bitmap = current.asImageBitmap(),
+                contentDescription = doc.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
             )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Rounded.Image,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                )
+            }
         }
     }
 }

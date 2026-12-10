@@ -1,5 +1,12 @@
 package com.samirmariotti.cassaforte.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,8 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,11 +37,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.samirmariotti.cassaforte.ui.components.BrandButton
 import com.samirmariotti.cassaforte.ui.components.NumericPad
 import com.samirmariotti.cassaforte.ui.components.PinDots
+import com.samirmariotti.cassaforte.ui.theme.BrandGradient
 import kotlinx.coroutines.delay
 
 @Composable
@@ -59,6 +69,28 @@ fun LockScreen(vm: VaultViewModel) {
     val lockSeconds = ((state.lockUntil - now) / 1000L).coerceAtLeast(0L)
     val canBiometric = state.biometricEnrolled && biometric.isAvailable()
     val shownError = localError ?: state.error
+
+    val shake = remember { Animatable(0f) }
+    LaunchedEffect(shownError) {
+        if (shownError != null) {
+            shake.animateTo(-14f, tween(55))
+            shake.animateTo(14f, tween(65))
+            shake.animateTo(-9f, tween(55))
+            shake.animateTo(9f, tween(55))
+            shake.animateTo(0f, tween(70))
+        }
+    }
+
+    val pulse = rememberInfiniteTransition(label = "lock-pulse")
+    val ringScale by pulse.animateFloat(
+        initialValue = 0.92f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "lock-ring"
+    )
 
     val startBiometric: () -> Unit = {
         if (!state.busy) {
@@ -86,89 +118,130 @@ fun LockScreen(vm: VaultViewModel) {
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.weight(1f))
+    Box(Modifier.fillMaxSize()) {
         Box(
-            modifier = Modifier
-                .size(88.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                Icons.Rounded.Lock,
-                contentDescription = null,
-                modifier = Modifier.size(44.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        }
-        Spacer(Modifier.height(20.dp))
-        Text("Scrigno", style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            if (lockedOut) "Troppi tentativi. Riprova tra ${lockSeconds}s."
-            else "Inserisci il PIN per sbloccare",
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (lockedOut) MaterialTheme.colorScheme.error
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(28.dp))
-        PinDots(count = pin.length)
-        Spacer(Modifier.height(12.dp))
-        Text(
-            shownError.orEmpty(),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.height(20.dp),
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(8.dp))
-        NumericPad(
-            enabled = !state.busy && !lockedOut,
-            onDigit = {
-                localError = null
-                vm.clearError()
-                if (pin.length < 12) pin += it
-            },
-            onBackspace = { pin = pin.dropLast(1) }
-        )
-        Spacer(Modifier.height(16.dp))
-        if (canBiometric) {
-            TextButton(onClick = startBiometric, enabled = !state.busy && !lockedOut) {
-                Icon(
-                    Icons.Rounded.Fingerprint,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
+            Modifier
+                .fillMaxWidth()
+                .height(360.dp)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xFF5B4BFF).copy(alpha = 0.18f),
+                            Color.Transparent
+                        )
+                    )
                 )
-                Spacer(Modifier.size(8.dp))
-                Text("Sblocca con impronta")
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        Button(
-            onClick = {
-                if (pin.length < 6) {
-                    localError = "Il PIN ha almeno 6 cifre"
-                } else {
-                    vm.unlock(pin)
-                }
-            },
-            enabled = !state.busy && !lockedOut,
-            modifier = Modifier.fillMaxWidth()
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (state.busy) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-            } else {
-                Text("Sblocca")
+            Spacer(Modifier.weight(0.6f))
+
+            Box(contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .size(132.dp)
+                        .graphicsLayer {
+                            scaleX = ringScale
+                            scaleY = ringScale
+                        }
+                        .clip(CircleShape)
+                        .background(
+                            Brush.linearGradient(
+                                listOf(
+                                    Color(0xFF5B4BFF).copy(alpha = 0.22f),
+                                    Color(0xFF8A5CFF).copy(alpha = 0.16f),
+                                    Color(0xFF2AC7E8).copy(alpha = 0.18f)
+                                )
+                            )
+                        )
+                )
+                Box(
+                    Modifier
+                        .size(96.dp)
+                        .clip(CircleShape)
+                        .background(BrandGradient),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Rounded.Lock,
+                        contentDescription = null,
+                        modifier = Modifier.size(42.dp),
+                        tint = Color.White
+                    )
+                }
             }
+
+            Spacer(Modifier.height(24.dp))
+            Text("Scrigno", style = MaterialTheme.typography.displaySmall)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                if (lockedOut) "Troppi tentativi. Riprova tra ${lockSeconds}s."
+                else "Inserisci il PIN per sbloccare",
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (lockedOut) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(Modifier.height(26.dp))
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer { translationX = shake.value }
+            ) {
+                PinDots(count = pin.length)
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    shownError.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.height(20.dp),
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(10.dp))
+                NumericPad(
+                    enabled = !state.busy && !lockedOut,
+                    onDigit = {
+                        localError = null
+                        vm.clearError()
+                        if (pin.length < 12) pin += it
+                    },
+                    onBackspace = { pin = pin.dropLast(1) }
+                )
+            }
+
+            Spacer(Modifier.height(14.dp))
+            if (canBiometric) {
+                TextButton(onClick = startBiometric, enabled = !state.busy && !lockedOut) {
+                    Icon(
+                        Icons.Rounded.Fingerprint,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.size(8.dp))
+                    Text("Sblocca con impronta")
+                }
+            }
+
+            Spacer(Modifier.weight(1f))
+            BrandButton(
+                text = "Sblocca",
+                onClick = {
+                    if (pin.length < 6) {
+                        localError = "Il PIN ha almeno 6 cifre"
+                    } else {
+                        vm.unlock(pin)
+                    }
+                },
+                enabled = !state.busy && !lockedOut,
+                loading = state.busy
+            )
         }
     }
 }
