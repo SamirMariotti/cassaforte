@@ -1,5 +1,6 @@
 package com.samirmariotti.cassaforte.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material3.AlertDialog

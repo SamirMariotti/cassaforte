@@ -5,3 +5,7 @@ local.properties
 *.iml
 .DS_Store
 ci.keystore
+
+.keystore-bootstrap/
+ci.keystore
+release.keystore*
